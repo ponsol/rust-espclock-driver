@@ -1,0 +1,3 @@
+obj-m += espclock_driver.o
+espclock_driver-y := espclock.o
+

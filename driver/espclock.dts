@@ -1,0 +1,33 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "brcm,bcm2835";
+
+    fragment@0 {
+        target = <&gpio>;
+        __fragment__ {
+            espclock_pins: espclock_pins {
+                brcm,pins = <23 24>;         /* Using GPIO 23 for Enable, GPIO 24 for Interrupt */
+                brcm,function = <1 0>;       /* GPIO 23: Output, GPIO 24: Input */
+                brcm,pull = <0 1>;           /* GPIO 23: No Pull, GPIO 24: Internal Pull-Down */
+            };
+        };
+    };
+
+    fragment@1 {
+        target = <&soc>;
+        __fragment__ {
+            espclock: espclock {
+                compatible = "ponsol,espclock";
+                pinctrl-names = "default";
+                pinctrl-0 = <&espclock_pins>;
+
+                clock-en-gpios = <&gpio 23 0>; /* Pin 23 toggles the ESP32 stopwatch power */
+                interrupt-parent = <&gpio>;
+                interrupts = <24 1>;           /* Pin 24 catches rising-edge timing ticks */
+            };
+        };
+    };
+};
+
